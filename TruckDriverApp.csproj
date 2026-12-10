@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- Windows (Windows Machine) + Android. Pour retirer Android : supprimer net10.0-android ci-dessous. -->
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>TruckDriverApp</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- Identité de l'application -->
+		<ApplicationTitle>TruckDriverApp</ApplicationTitle>
+		<ApplicationId>com.companyname.truckdriverapp</ApplicationId>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<!-- .NET 10 : Android 7.0 (API 24) minimum -->
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<!-- Windows : application « non empaquetée » (lance directement le .exe : pas de mode développeur, pas de certificat MSIX) -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<WindowsPackageType>None</WindowsPackageType>
+	</PropertyGroup>
+
+	<!-- Publication : fichier .apk installable directement (au lieu d'un .aab pour le Play Store) -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Icône et écran de démarrage (camion) -->
+		<MauiIcon Include="Resources\AppIcon\appicon.png" ForegroundFile="Resources\AppIcon\appiconforeground.png" Color="#0B8A50" />
+		<MauiSplashScreen Include="Resources\Splash\splash.png" Color="#0B8A50" BaseSize="288,192" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- MAUI : depuis .NET 8, UseMaui n'ajoute plus ce paquet tout seul (version demandée par Visual Studio) -->
+		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
+		<!-- Journal de débogage (Visual Studio > Sortie) -->
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+		<!-- Base de données SQLite : même code sur Windows et Android -->
+		<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.14" />
+	</ItemGroup>
+
+</Project>
